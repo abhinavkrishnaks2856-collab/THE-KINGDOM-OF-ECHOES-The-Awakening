@@ -258,50 +258,6 @@
     // CHAPTER II — THE ROYAL CAPITAL. Built as a distant, explorable district east of the forest.
     let chapter2Active=false, chapter3Active=false, chapter4Active=false, cityNoticeRead=false, citySealFound=false, miraMet=false, archiveUnlocked=false, seleneMet=false;
     // Small procedural hand-painted style textures: no external downloads or paid assets required.
-
-    function makeFaceTexture(skinHex, irisHex='#3a2a20', lipHex='#9a5c52', browHex='#2b1f1a'){
-      const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');
-      const skinCss='#'+skinHex.toString(16).padStart(6,'0');
-      g.fillStyle=skinCss;g.fillRect(0,0,256,256);
-      // Soft cheek & chin shading
-      const grad=g.createRadialGradient(128,120,25,128,136,128);
-      grad.addColorStop(0,'rgba(255,235,215,0.12)');
-      grad.addColorStop(1,'rgba(30,18,12,0.22)');
-      g.fillStyle=grad;g.fillRect(0,0,256,256);
-      // Eyebrows
-      g.strokeStyle=browHex;g.lineWidth=6;g.lineCap='round';
-      g.beginPath();g.moveTo(64,96);g.quadraticCurveTo(92,86,112,95);g.stroke();
-      g.beginPath();g.moveTo(192,96);g.quadraticCurveTo(164,86,144,95);g.stroke();
-      // Eyes (sclera, iris, pupil, catchlight)
-      for(const ex of [88,168]){
-        g.fillStyle='#f3ece2';g.beginPath();g.ellipse(ex,116,18,11,0,0,Math.PI*2);g.fill();
-        g.fillStyle=irisHex;g.beginPath();g.arc(ex,116,7.5,0,Math.PI*2);g.fill();
-        g.fillStyle='#14110f';g.beginPath();g.arc(ex,116,3.8,0,Math.PI*2);g.fill();
-        g.fillStyle='#ffffff';g.beginPath();g.arc(ex-2.5,113,2,0,Math.PI*2);g.fill();
-        g.strokeStyle='#2a1d17';g.lineWidth=2.5;g.beginPath();g.ellipse(ex,116,18,11,0,0,Math.PI*2);g.stroke();
-      }
-      // Nose bridge & shadow
-      g.strokeStyle='rgba(45,25,18,0.45)';g.lineWidth=3.5;g.lineCap='round';
-      g.beginPath();g.moveTo(128,108);g.lineTo(123,146);g.quadraticCurveTo(128,153,136,147);g.stroke();
-      // Mouth / lips
-      g.fillStyle=lipHex;g.beginPath();g.moveTo(104,178);g.quadraticCurveTo(128,172,152,178);g.quadraticCurveTo(128,194,104,178);g.fill();
-      g.strokeStyle='rgba(55,22,18,0.5)';g.lineWidth=2;g.beginPath();g.moveTo(105,178);g.quadraticCurveTo(128,181,151,178);g.stroke();
-      // Subtle blush
-      g.fillStyle='rgba(195,95,85,0.16)';
-      g.beginPath();g.ellipse(72,142,16,9,0,0,Math.PI*2);g.fill();
-      g.beginPath();g.ellipse(184,142,16,9,0,0,Math.PI*2);g.fill();
-      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
-    }
-    function attachFaceToHead(headMesh, skinHex, irisHex='#3a2a20'){
-      if(!headMesh)return;
-      const faceTex=makeFaceTexture(skinHex,irisHex);
-      const faceMat=new THREE.MeshStandardMaterial({map:faceTex,roughness:.82,metalness:0});
-      const r=headMesh.geometry?.parameters?.radius||0.25;
-      const plane=new THREE.Mesh(new THREE.PlaneGeometry(r*1.55,r*1.55),faceMat);
-      plane.position.set(0,0,r*0.92);
-      headMesh.add(plane);
-    }
-
     function makeCityTexture(kind,base,detail,repeatX=5,repeatY=5){
       const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);
       let seed=kind.length*71;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
@@ -362,7 +318,7 @@
     const cbFrame=new THREE.Mesh(new THREE.BoxGeometry(1.9,1.35,.18),cityWoodMat);cbFrame.position.y=.55;citizenBoard.add(cbFrame);const cbPaper=new THREE.Mesh(new THREE.BoxGeometry(1.55,1.02,.035),cbPaperMat);cbPaper.position.set(0,.55,.11);citizenBoard.add(cbPaper);
     let citizenRequestStarted=false,citizenSatchelFound=false,citizenRequestDone=false,citizenSatchel=null;
     const sealObj=new THREE.Group();sealObj.position.set(42,.5,3);scene.add(sealObj);const sealRing=new THREE.Mesh(new THREE.TorusGeometry(.32,.075,8,18),new THREE.MeshStandardMaterial({color:0xc39b55,metalness:.7,roughness:.3,emissive:0x503515,emissiveIntensity:.25}));sealRing.rotation.x=Math.PI/2;sealObj.add(sealRing);const sealGem=new THREE.Mesh(new THREE.OctahedronGeometry(.19),new THREE.MeshStandardMaterial({color:0x6e9aa0,emissive:0x254b55,emissiveIntensity:.7}));sealGem.position.y=.08;sealObj.add(sealGem);
-    function cityPerson(x,z,coat,skin=0xb98263){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.72,4,8),new THREE.MeshStandardMaterial({color:coat,roughness:1}));body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,14,12),new THREE.MeshStandardMaterial({color:skin,roughness:1}));head.position.y=1.72;attachFaceToHead(head,skin);g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8),new THREE.MeshStandardMaterial({color:0x30251f}));hair.position.set(0,1.87,-.025);hair.scale.set(1,.65,1);g.add(hair);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(g);return g;}
+    function cityPerson(x,z,coat,skin=0xb98263){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.72,4,8),new THREE.MeshStandardMaterial({color:coat,roughness:1}));body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,14,12),new THREE.MeshStandardMaterial({color:skin,roughness:1}));head.position.y=1.72;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8),new THREE.MeshStandardMaterial({color:0x30251f}));hair.position.set(0,1.87,-.025);hair.scale.set(1,.65,1);g.add(hair);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(g);return g;}
     const mira=cityPerson(35,0,0x536d72,0xc28b6b);const captain=cityPerson(27,-1,0x343f4c,0xb17a5b);const selene=cityPerson(46,-1,0x6a536f,0xd0a080);
     // Archive entrance and a sealed brass door.
     box(46,2.1,-1.9,5.5,4.2,.5,0x343c40);box(46,1.8,-1.58,2.2,3.6,.18,0x9b8050);box(46,3.7,-1.55,2.5,.16,.2,0xb99b60);
@@ -471,7 +427,6 @@
     for(const [x,z] of [[394,25],[446,25],[394,-18],[446,-18]]){c4box(x,.18,z,5,.35,2.4,c4green);for(let i=0;i<5;i++){const flower=new THREE.Mesh(new THREE.SphereGeometry(.18,7,6),c4mat(i%2?0xb58a9a:0xd4b56d));flower.position.set(x-1.8+i*.9,.55,z);chapter4World.add(flower);}}
     for(const [x,z] of [[400,12],[440,12],[400,-4],[440,-4]]){const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.5,1.2),c4stone);plinth.position.set(x,.75,z);chapter4World.add(plinth);const flame=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),c4mat(0xffb35b));flame.position.set(x,1.8,z);chapter4World.add(flame);const light=new THREE.PointLight(0xffa95a,.8,9);light.position.copy(flame.position);chapter4World.add(light);c4lamps.push(light);}
     // A few citizens and extra guards give the fortress a sense of life.
-    function c4person(x,z,coat,role){const g=new THREE.Group();g.position.set(x,0,z);chapter4World.add(g);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),c4mat(coat));body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),c4mat(0xc79778));head.position.y=1.88;attachFaceToHead(head,0xc79778);g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),c4mat(0x30251f));hair.position.set(0,2.04,-.02);g.add(hair);const cape=new THREE.Mesh(new THREE.BoxGeometry(.65,1.15,.12),c4mat(role==='KING'?0x5d2830:0x273c50));cape.position.set(0,1.1,-.24);g.add(cape);return g;}
     function c4crowd(x,z,coat,turn=0){const g=c4person(x,z,coat,'CITIZEN');g.rotation.y=turn;c4people.push(g);return g;}
     c4crowd(393,8,0x8b6748,.6);c4crowd(397,10,0x536b67,-.8);c4crowd(447,5,0x80604f,2.2);c4crowd(451,8,0x6c7180,-2.4);c4crowd(400,25,0x8a4d4c,.2);c4crowd(440,25,0x5d6b4e,2.8);
     c4crowd(412,-8,0x4b5865,Math.PI);c4crowd(428,-8,0x4b5865,Math.PI);
@@ -512,7 +467,31 @@
     const obsOrb=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,1),new THREE.MeshStandardMaterial({color:0x8dcbd0,emissive:0x2b8790,emissiveIntensity:1.1,metalness:.3,roughness:.25}));obsOrb.position.set(447,2.3,-22);c4ObsInterior.add(obsOrb);
     const obsNodes=[];for(let i=0;i<3;i++){const a=i*Math.PI*2/3-Math.PI/2,x=447+Math.cos(a)*3.4,z=-22+Math.sin(a)*3.4;const node=new THREE.Mesh(new THREE.OctahedronGeometry(.65),new THREE.MeshStandardMaterial({color:0x536b72,emissive:0x173c43,emissiveIntensity:.4}));node.position.set(x,1.5,z);c4ObsInterior.add(node);obsNodes.push(node);}
 
+    // --- Observatory remake ---
+    c4ObsExterior.clear();
+    {const E=c4ObsExterior,I=c4ObsInterior,mat=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.75,emissive:c,emissiveIntensity:e});
+    const put=(g,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o;};
+    const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),C=(a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n);
+    const stone=mat(0x8a867c),dark=mat(0x403c40),brass=mat(0xb8934f,.12),roof=mat(0x2f5560),wood=mat(0x513621),glow=mat(0x9fd8e0,.8);
+    put(E,C(5.6,6,7,8),stone,447,3.5,-22);put(E,C(6.1,6.1,.5,8),brass,447,7.1,-22);
+    put(E,new THREE.SphereGeometry(5.5,20,10,0,Math.PI*2,0,Math.PI/2),roof,447,7.3,-22);
+    put(E,C(.55,.7,5),brass,447,11.6,-19.6).rotation.x=.85;
+    put(E,B(2.6,3.8,.4),wood,447,1.9,-16.3);put(E,B(3.4,.4,.6),brass,447,4,-16.3);
+    for(const x of [444.9,449.1]){put(E,C(.3,.4,4.4),stone,x,2.2,-16.3);put(E,new THREE.SphereGeometry(.25,8,8),glow,x,4.6,-16.3);}
+    for(const x of [443.6,450.4])put(E,B(.8,1.8,.2),glow,x,4.4,-16.7);
+    for(const [x,z,w,d] of [[447,-27.8,11.8,.3],[447,-16.2,11.8,.3],[441.2,-22,.3,11.8],[452.8,-22,.3,11.8]])put(I,B(w,6,d),dark,x,3,z);
+    put(I,B(11.8,.2,11.8),mat(0x141a30),447,6.1,-22);
+    for(let i=0;i<60;i++)put(I,new THREE.SphereGeometry(.035,4,4),glow,441.6+(i*7.3)%10.8,5.95,-27.4+(i*4.7)%10.8);
+    put(I,B(2.4,3.6,.2),wood,447,1.8,-16.4);
+    for(const x of [441.55,452.45])for(const z of [-25,-19]){put(I,B(.4,3.4,2.6),wood,x,1.7,z);for(let i=0;i<15;i++)put(I,B(.45,.65,.3),mat([0x7a2e35,0x2f5a50,0x9a7a3a][i%3]),x,.7+Math.floor(i/5),z-.9+(i%5)*.45);}
+    put(I,C(.35,.5,4.6),brass,447,4.4,-25.6).rotation.x=.8;put(I,C(.15,.25,3),dark,447,1.5,-26.6);
+    const orrery=new THREE.Group();orrery.position.set(447,2.3,-22);I.add(orrery);
+    [1.6,1.95,2.3].forEach((r,i)=>{const ring=put(orrery,new THREE.TorusGeometry(r,.035,8,48),brass,0,0,0);ring.rotation.set(1.2+i*.5,i*.7,0);put(ring,new THREE.SphereGeometry(.14,10,8),glow,r,0,0);});
+    const light=new THREE.PointLight(0x9fdfff,1.4,18);light.position.set(447,4.6,-22);I.add(light);
+    const warm=new THREE.PointLight(0xffc27a,1,14);warm.position.set(443,3,-18);I.add(warm);
+    (function spin(){orrery.children.forEach((r,i)=>r.rotation.z+=.003*(i+1));requestAnimationFrame(spin);})();}
     // Character models for the new chapter.
+    function c4person(x,z,coat,role){const g=new THREE.Group();g.position.set(x,0,z);chapter4World.add(g);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),c4mat(coat));body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),c4mat(0xc79778));head.position.y=1.88;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),c4mat(0x30251f));hair.position.set(0,2.04,-.02);g.add(hair);const cape=new THREE.Mesh(new THREE.BoxGeometry(.65,1.15,.12),c4mat(role==='KING'?0x5d2830:0x273c50));cape.position.set(0,1.1,-.24);g.add(cape);return g;}
     // A proper supply quarter gives the gold earned in earlier chapters a purpose.
     const c4merchant=c4person(432,15,0x8a5d36,'MERCHANT');c4merchant.rotation.y=-Math.PI/2;
     c4box(432,.95,12.4,5.2,.18,1.8,c4wood);c4box(432,2.05,12.4,5.5,.18,2,c4trim);
@@ -571,7 +550,7 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
     let neraMet=false,neraMossFound=0,neraQuestDone=false,relayCount=0;
     const caveSideItems=[];
     function cavePickup(x,z,kind){const g=new THREE.Group();g.position.set(x,.42,z);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:kind==='moss'?0x9acb78:0xd5b36b,emissive:kind==='moss'?0x4b8c45:0x88632b,emissiveIntensity:1.1}));g.add(gem);const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.025,6,18),new THREE.MeshBasicMaterial({color:0xd7e6a0}));ring.rotation.x=Math.PI/2;ring.position.y=-.32;g.add(ring);const l=new THREE.PointLight(kind==='moss'?0x8fda79:0xe1b85e,.55,4);l.position.y=.35;g.add(l);chapter3World.add(g);caveSideItems.push({mesh:g,kind});return g;}
-    const nera=new THREE.Group();nera.position.set(201,0,-24);chapter3World.add(nera);const neraBody=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.7,4,8),new THREE.MeshStandardMaterial({color:0x657b72}));neraBody.position.y=1.05;nera.add(neraBody);const neraHead=new THREE.Mesh(new THREE.SphereGeometry(.24,14,12),new THREE.MeshStandardMaterial({color:0xc28b6b}));neraHead.position.y=1.72;attachFaceToHead(neraHead,0xc28b6b,'#3c6e68');nera.add(neraHead);const neraHair=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),new THREE.MeshStandardMaterial({color:0x342b25}));neraHair.position.set(0,1.88,-.02);nera.add(neraHair);const neraLamp=new THREE.PointLight(0xe2b76b,.8,6);neraLamp.position.set(.35,1.3,.2);nera.add(neraLamp);
+    const nera=new THREE.Group();nera.position.set(201,0,-24);chapter3World.add(nera);const neraBody=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.7,4,8),new THREE.MeshStandardMaterial({color:0x657b72}));neraBody.position.y=1.05;nera.add(neraBody);const neraHead=new THREE.Mesh(new THREE.SphereGeometry(.24,14,12),new THREE.MeshStandardMaterial({color:0xc28b6b}));neraHead.position.y=1.72;nera.add(neraHead);const neraHair=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),new THREE.MeshStandardMaterial({color:0x342b25}));neraHair.position.set(0,1.88,-.02);nera.add(neraHair);const neraLamp=new THREE.PointLight(0xe2b76b,.8,6);neraLamp.position.set(.35,1.3,.2);nera.add(neraLamp);
     for(const [x,z] of [[190,-31],[199,-20],[210,18],[228,-25]])cavePickup(x,z,'moss');
     const relayPositions=[[191,24],[210,-20],[229,25]];const relayMeshes=relayPositions.map(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,0,z);const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.65,8),caveStone);plinth.position.y=.32;g.add(plinth);const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.48),new THREE.MeshStandardMaterial({color:0x47747a,emissive:0x163c43,emissiveIntensity:.35}));crystal.position.y=1.1;g.add(crystal);chapter3World.add(g);return g;});
     const caveActivityItems=[cavePickup(199,28,'relic'),cavePickup(218,-22,'relic')];
@@ -677,7 +656,7 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
     ePart(elena,new THREE.CapsuleGeometry(.065,.20,5,10),skinLight,-.34,1.14,.025,1,1,1,.08);
     ePart(elena,new THREE.CapsuleGeometry(.065,.20,5,10),skinLight,.34,1.14,.025,1,1,1,-.08);
     // Head: softer oval face, small ears, subtle nose and brows
-    const headGroup=new THREE.Group(); headGroup.position.set(0,1.99,.015); elena.add(headGroup);{const f=new THREE.Mesh(new THREE.PlaneGeometry(.36,.42),new THREE.MeshStandardMaterial({map:makeFaceTexture(0xd9a486,'#5c4332','#a65d57','#241a18'),roughness:.82,transparent:true}));f.position.set(0,.01,.205);headGroup.add(f);}
+    const headGroup=new THREE.Group(); headGroup.position.set(0,1.99,.015); elena.add(headGroup);
     ePart(headGroup,new THREE.SphereGeometry(.235,32,24),skinLight,0,0,0,.88,1.12,.84);
     ePart(headGroup,new THREE.SphereGeometry(.065,16,12),skin,-.205,-.035,0,.65,1.05,.7);
     ePart(headGroup,new THREE.SphereGeometry(.065,16,12),skin,.205,-.035,0,.65,1.05,.7);
@@ -739,7 +718,7 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
     const marthaSkin=new THREE.MeshStandardMaterial({color:0xb98569,roughness:.9});
     const marthaHair=new THREE.MeshStandardMaterial({color:0xb9b5a8,roughness:1});
     childPart(martha,new THREE.CylinderGeometry(.27,.36,.9,12),marthaRobe,0,.85,0);
-    const marthaHead=childPart(martha,new THREE.SphereGeometry(.22,16,12),marthaSkin,0,1.48,0,.9,1.05,.9);attachFaceToHead(marthaHead,0xb98569,'#4b453e');
+    childPart(martha,new THREE.SphereGeometry(.22,16,12),marthaSkin,0,1.48,0,.9,1.05,.9);
     childPart(martha,new THREE.SphereGeometry(.25,16,12),marthaHair,0,1.62,-.04,1,.65,1);
     for(const side of [-1,1])childPart(martha,new THREE.CapsuleGeometry(.055,.36,4,8),marthaRobe,side*.31,.91,0,1,1,1,side*.25);
     const marthaLamp=new THREE.PointLight(0xffc77a,.65,4);marthaLamp.position.set(.38,1.1,.25);martha.add(marthaLamp);
@@ -754,7 +733,7 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
     const thomas=new THREE.Group();thomas.position.set(8,0,2.2);scene.add(thomas);
     const thomasCoat=new THREE.MeshStandardMaterial({color:0x46515a,roughness:1}),thomasSkin=new THREE.MeshStandardMaterial({color:0xb98265,roughness:.9}),thomasHair=new THREE.MeshStandardMaterial({color:0x342a25,roughness:1});
     childPart(thomas,new THREE.CylinderGeometry(.28,.34,.92,12),thomasCoat,0,.92,0);
-    const thomasHead=childPart(thomas,new THREE.SphereGeometry(.23,16,12),thomasSkin,0,1.55,.015,.95,1.05,.9);attachFaceToHead(thomasHead,0xb98265,'#3b2e26');
+    childPart(thomas,new THREE.SphereGeometry(.23,16,12),thomasSkin,0,1.55,.015,.95,1.05,.9);
     childPart(thomas,new THREE.SphereGeometry(.25,16,12),thomasHair,0,1.69,-.04,1,.55,1);
     childPart(thomas,new THREE.CapsuleGeometry(.07,.38,4,8),thomasCoat,-.34,.95,0,1,1,1,.2);
     childPart(thomas,new THREE.CapsuleGeometry(.07,.38,4,8),thomasCoat,.34,.95,0,1,1,1,-.2);
@@ -782,7 +761,7 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
     // Tunic, collar, head, hair and a readable face.
     childPart(oliver,new THREE.CylinderGeometry(.22,.29,.66,12),oliverCoat,0,1.02,0);
     childPart(oliver,new THREE.BoxGeometry(.18,.12,.12),oliverShirt,0,1.34,.02);
-    const oliverHead=childPart(oliver,new THREE.SphereGeometry(.205,20,16),oliverSkin,0,1.53,.015, .9,1.08,.85);attachFaceToHead(oliverHead,0xc98f70,'#453428');
+    childPart(oliver,new THREE.SphereGeometry(.205,20,16),oliverSkin,0,1.53,.015, .9,1.08,.85);
     childPart(oliver,new THREE.SphereGeometry(.22,20,14),oliverHair,0,1.66,-.035,1,.62,1);
     for(const side of [-1,1]){childPart(oliver,new THREE.SphereGeometry(.026,10,8),new THREE.MeshStandardMaterial({color:0xf0e8d8}),side*.075,1.55,.186,.8,.8,.45);childPart(oliver,new THREE.SphereGeometry(.012,8,6),new THREE.MeshStandardMaterial({color:0x30231d}),side*.075,1.55,.198);}
     childPart(oliver,new THREE.SphereGeometry(.018,8,6),oliverSkin,0,1.49,.19,.7,1,.7);
@@ -905,7 +884,7 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
     const keys = {};
     addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='KeyE' && !talking && currentInteractTarget) interact();});
     addEventListener('keyup',e=>keys[e.code]=false);
-    addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat){const active=chapter3Active?['echo']:chapter2Active?['seal','flour','shoe','map']:['clue','herb','parcel','forge','keepsake'];showToast('OBJECT HIGHLIGHTS ACTIVE · Look for the gold glow');if(chapter3Active){echoMeshes.forEach(m=>{if(m.visible)m.material.emissiveIntensity=2.8;});caveSideItems.forEach(o=>{if(o.mesh.visible)o.mesh.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissiveIntensity=2.8;});});relayMeshes.forEach((g,i)=>{if(!g.userData.active)g.children[1].material.emissiveIntensity=1.8;});}else if(chapter2Active){if(!citySealFound){sealObj.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive)o.material.emissive.setHex(0xffc34d);});}flourSacks.forEach(o=>{if(o.visible)o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(0xd8a849);});});horseshoes.forEach(o=>{if(o.visible)o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(0xd8a849);});});if(oldMap.visible)oldMap.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(0xd8a849);});}else{clueBeacons.forEach(b=>{if(b.beacon.visible)b.glow.intensity=2.8;});herbMeshes.forEach(m=>{if(m.visible)m.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissive.setHex(0x9ee66b);});});}}});
+    addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat){const active=chapter3Active?['echo']:chapter2Active?['seal','flour','shoe','map']:['clue','herb','parcel','forge','keepsake'];showToast('OBJECT HIGHLIGHTS ACTIVE · Look for the gold glow');if(chapter3Active){echoMeshes.forEach(m=>{if(m.visible)m.material.emissiveIntensity=2.8;});caveSideItems.forEach(o=>{if(o.mesh.visible)o.mesh.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissiveIntensity=2.8;});});relayMeshes.forEach((g,i)=>{if(!g.userData.active)g.children[1].material.emissiveIntensity=1.8;});}else if(chapter2Active){if(!citySealFound){sealObj.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive)o.material.emissive.setHex(0xffc34d);});}flourSacks.forEach(o=>{if(o.visible)o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(0xd8a849);});});horseshoes.forEach(o=>{if(o.visible)o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(0xd8a849);});});if(oldMap.visible)oldMap.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(0xd8a849);});}else{clueBeacons.forEach(b=>{if(b.beacon.visible)b.glow.intensity=2.8;});herbMeshes.forEach(m=>{if(m.visible)m.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissive.setHex(0x9ee66b);});});}}});
     function showDialogue() {
       spokeToElena = true;
       questClues.forEach((q,i)=>{if(!q.found){clueMeshes[i].visible=true;clueBeacons[i].beacon.visible=true;}});
@@ -970,7 +949,7 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
         for(const [label,pos,radius,id,index] of targets){if(id==='c4captain'&&c4CaptainSpoken)continue;if(id==='c4scribe'&&c4RecordFound)continue;const delta=pos.clone().sub(p),d=delta.length();if(d<radius&&d>.15&&(delta.normalize().dot(forward)>.58||d<1.8)&&(!best4||d<best4.d))best4={label,d,id,index,pos};}currentInteractTarget=best4;interactPrompt.style.display=best4?'block':'none';if(best4)interactText.textContent=best4.label.toUpperCase();return;}
       if(chapter3Active){let bestCave=null;const caveTargets=[['Examine the old waystone',new THREE.Vector3(173,1.7,-2.1),3.0,'waystone'],['Examine the sealed resonance gate',new THREE.Vector3(234.5,1.8,0),3.4,'resonanceGate'],['Speak to Nera the surveyor',new THREE.Vector3(201,1.2,-24),3.5,'nera']];relayPositions.forEach(([x,z],i)=>caveTargets.push([`Activate the ${['western','deep','eastern'][i]} relay`,new THREE.Vector3(x,1.1,z),3.0,'relay',i]));for(const [label,pos,radius,id,index] of caveTargets){if(id==='resonanceGate')continue;if(id==='relay'&&relayMeshes[index].userData.active)continue;if(id==='nera'&&neraQuestDone)continue;const delta=pos.clone().sub(p),d=delta.length();if(d<radius&&d>.15&&delta.normalize().dot(forward)>.86&&(!bestCave||d<bestCave.d))bestCave={label,d,id,index,pos};}echoData.forEach((e,i)=>{if(echoMeshes[i].visible){const delta=e.pos.clone().sub(p),d=delta.length();if(d<2.8&&d>.15&&delta.normalize().dot(forward)>.86&&(!bestCave||d<bestCave.d))bestCave={label:'Inspect '+e.name,d,id:'echoTrace',index:i,pos:e.pos};}});caveSideItems.forEach((o,i)=>{if(o.mesh.visible){const pos=o.mesh.position.clone();pos.y=.8;const delta=pos.clone().sub(p),d=delta.length();if(d<2.8&&d>.15&&delta.normalize().dot(forward)>.86&&(!bestCave||d<bestCave.d))bestCave={label:o.kind==='moss'?'Collect glowmoss':'Recover a survey relic',d,id:'cavePickup',index:i,pos};}});deep.forEach((o,i)=>{if(!deepOpen(o))return;const pos=o.m.position.clone();pos.y=.8;const delta=pos.clone().sub(p),d=delta.length();if(d<2.8&&d>.15&&delta.normalize().dot(forward)>.86&&(!bestCave||d<bestCave.d))bestCave={label:info[o.key][0],d,id:'deep',index:i,pos};});currentInteractTarget=bestCave;interactPrompt.style.display=bestCave?'block':'none';if(bestCave)interactText.textContent=bestCave.label.toUpperCase();return;}
       if(chapter2Active){const cityTargets=[['Talk to Mira',new THREE.Vector3(35,1,0),3.6,'mira'],['Speak to Captain Rowan',new THREE.Vector3(27,1,-1),3.6,'captain'],['Read royal proclamation',new THREE.Vector3(33,1.9,3.88),2.8,'notice'],['Inspect brass seal fragment',new THREE.Vector3(42,.6,3),2.8,'seal'],['Speak to Archivist Selene',new THREE.Vector3(46,1,-1),3.8,'selene'],['Examine the Archive door',new THREE.Vector3(46,1.8,-1.4),2.8,'archive'],['Talk to Elowen the baker',new THREE.Vector3(56.8,1,-7.2),3.8,'baker'],['Talk to Finn the stable hand',new THREE.Vector3(72.2,1,18.2),3.8,'stable'],['Talk to Orin the map seller',new THREE.Vector3(77,1,2),3.8,'scribe'],['Visit the general trader',new THREE.Vector3(65,1,5),3.8,'trader'],['Enter the Lantern & Crown tavern',new THREE.Vector3(81,1,-14.7),7.5,'tavern'],['Speak with the tavern keeper',new THREE.Vector3(83.1,1.3,-18.3),4.5,'tavernKeeper'],['Find the old city map',new THREE.Vector3(79,.6,-8),2.6,'oldmap'],['Read citizens’ notice board',new THREE.Vector3(51,1.7,8),3.2,'citizenBoard'],['Search for the courier satchel',new THREE.Vector3(54,.6,16),2.8,'citizenSatchel'],['Inspect the tavern cellar hatch',new THREE.Vector3(80.85,1,-16.35),2.8,'cellarHatch'],['Examine the old record',new THREE.Vector3(81,1.9,-21.7),3.0,'cellarRecord'],['Climb back to the tavern',new THREE.Vector3(80.85,1,-16.35),2.8,'cellarExit']];let bestCity=null;for(const [label,pos,radius,id] of cityTargets){if(id==='tavern'&&insideTavern)continue;if(id==='seal'&&citySealFound)continue;if((id==='cellarHatch'||id==='cellarRecord')&&!insideTavern)continue;if(id==='cellarHatch'&&!tavernRumour)continue;if(id==='cellarRecord'&&!cellarOpen)continue;if(id==='cellarExit'&&!cellarOpen)continue;if(id==='cellarHatch'&&cellarOpen)continue;if(id==='tavernKeeper'&&(!insideTavern||cellarOpen))continue;if(id==='citizenSatchel'&&(!citizenRequestStarted||citizenSatchelFound))continue;const delta=pos.clone().sub(p),d=delta.length();const facing=delta.normalize().dot(forward);const facingLimit=(id==='tavern'||id==='tavernKeeper'||id==='cellarHatch'||id==='cellarRecord'||id==='cellarExit')?.35:.78;if(d<radius&&d>.15&&((id==='tavern'&&!insideTavern)||facing>facingLimit||d<2.35)&&(!bestCity||d<bestCity.d))bestCity={label,d,id,pos};}const addCityItem=(label,obj,key,index)=>{if(!obj.visible)return;const pos=obj.position.clone();pos.y=.6;const delta=pos.clone().sub(p),d=delta.length();if(d<2.8&&d>.15&&delta.normalize().dot(forward)>.91&&(!bestCity||d<bestCity.d))bestCity={label,d,id:'cityitem',pos,key,index};};flourSacks.forEach((o,i)=>addCityItem('Collect flour sack',o,'flour',i));horseshoes.forEach((o,i)=>addCityItem('Collect horseshoe',o,'shoe',i));addCityItem('Recover Orin’s old map',oldMap,'map',0);tradeFinds.forEach((o,i)=>addCityItem('Collect trade good',o,'trade',i));if(insideTavern&&!cellarOpen){const exitPos=new THREE.Vector3(81,1,-14.1),delta=exitPos.clone().sub(p),d=delta.length();if(d<6.0)bestCity={label:'Leave the tavern',d,id:'tavernExit',pos:exitPos};}currentInteractTarget=bestCity;interactPrompt.style.display=bestCity?'block':'none';if(bestCity)interactText.textContent=bestCity.label.toUpperCase();return;}
-      const add=(label,pos,radius=2.25,id=label)=>{const delta=new THREE.Vector3(pos.x-p.x,pos.y-p.y,pos.z-p.z);const d=delta.length();if(d<radius&&d>.15){const aim=delta.normalize().dot(forward);if(aim>.965&&(!best||d<best.d))best={label,d,id,pos:new THREE.Vector3(pos.x,pos.y,pos.z)};}};
+      const add=(label,pos,radius=2.25,id=label)=>{(window.koeSeen||(window.koeSeen=new Map())).set(label,pos);const delta=new THREE.Vector3(pos.x-p.x,pos.y-p.y,pos.z-p.z);const d=delta.length();if(d<radius&&d>.15){const aim=delta.normalize().dot(forward);if(aim>(['clue','memory','keepsake','herb','parcel','forge'].includes(id)?.8:.965)&&(!best||d<best.d))best={label,d,id,pos:new THREE.Vector3(pos.x,pos.y,pos.z)};}};
       if(spokeToElena)questClues.forEach((q)=>{if(!q.found)add('Inspect '+q.name,q.pos,2.35,'clue');});
       if(shard.visible)add('Recover memory fragment',shard.position,2.15,'memory');
       if(oliverSpoken)keepsakes.forEach((k,i)=>{if(keepsakeMeshes[i].visible)add('Collect '+k.name,k.pos,2.15,'keepsake');});
@@ -1038,11 +1017,11 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
         if(currentInteractTarget?.id==='c4HallExit'){c4InsideHall=false;c4HallInterior.visible=false;camera.position.set(420,1.7,-12.5);camera.rotation.set(0,Math.PI,0);return;}
         if(currentInteractTarget?.id==='c4ObsEnter'){c4InsideObs=true;c4ObsExterior.visible=false;c4ObsInterior.visible=true;camera.position.set(447,1.7,-17.5);camera.rotation.set(0,0,0);showToast('THE OLD OBSERVATORY');note('The observatory is quiet except for a low pulse beneath its central instrument.');return;}
         if(currentInteractTarget?.id==='c4ObsExit'){c4InsideObs=false;c4ObsInterior.visible=false;c4ObsExterior.visible=true;camera.position.set(447,1.7,-13.5);camera.rotation.set(0,Math.PI,0);return;}
-        if(currentInteractTarget?.id==='c4ObsNode'){const i=currentInteractTarget.index;if(i===c4ObsNodes){obsNodes[i].material.color.setHex(0x9de1e2);obsNodes[i].material.emissive.setHex(0x55c5ca);obsNodes[i].material.emissiveIntensity=1.8;c4ObsNodes++;showToast(`ECHO PRISM ALIGNED · ${c4ObsNodes}/3`);playWorldSound('pickup');if(c4ObsNodes===3){c4ObsComplete=true;playScene([['THE ARCHIVE','Three echoes. One memory. Your mother left this for you.'],['MOTHER’S MEMORY','If you have reached this place, the Archive has begun to wake. Aldric will tell you what he promised—but not what he feared.'],['YOU','What did you hide from him?'],['MOTHER’S MEMORY','I hid the choice from the Crown. Not from you. The Archive can preserve every memory, but it can also make the kingdom obey.'],['YOU','Then it should never belong to a king.'],['MOTHER’S MEMORY','No. It belongs to everyone who remembers. Whatever you choose, let no throne own it.'],['THE ARCHIVE','THE FIRST ECHO IS YOURS TO GUARD.'],['YOU','I understand. This story ends here—but Eldoria’s future is its own.']],()=>{showQuestComplete('THE MOTHER’S MESSAGE');note('The observatory revealed the truth: the Archive must never be controlled by the Crown.');showFinale();});}}else showToast('The prisms must be aligned in sequence.');return;}
+        if(currentInteractTarget?.id==='c4ObsNode'){const i=currentInteractTarget.index;if(i===c4ObsNodes){obsNodes[i].material.color.setHex(0x9de1e2);obsNodes[i].material.emissive.setHex(0x55c5ca);obsNodes[i].material.emissiveIntensity=1.8;c4ObsNodes++;showToast(`ECHO PRISM ALIGNED · ${c4ObsNodes}/3`);playWorldSound('pickup');if(c4ObsNodes===3){c4ObsComplete=true;playScene([['THE ARCHIVE','Three echoes. One memory. Your mother left this for you.'],['MOTHER’S MEMORY','If you have reached this place, the Archive has begun to wake. Aldric will tell you what he promised—but not what he feared.'],['YOU','What did you hide from him?'],['MOTHER’S MEMORY','The final chamber is not beneath the castle. It is inside the Crown itself. Find the First Echo before the bells ring again.']],()=>{document.getElementById('objective').textContent='OBSERVATORY SOLVED · Go through the wooden gate west of the courtyard into the Forgotten District.';showQuestComplete('The Mother’s Message');note('The observatory revealed your mother’s final message and points toward the Crown for Chapter V.');});}}else showToast('The prisms must be aligned in sequence.');return;}
         if(currentInteractTarget?.id==='c4merchant'){openShop();return;}
         if(currentInteractTarget?.id==='c4captain'){c4CaptainSpoken=true;c4Unlocked=true;playScene([['ROYAL CAPTAIN','By order of the Crown, you are to come before His Majesty.'],['YOU','Why were you waiting outside the underground entrance?'],['ROYAL CAPTAIN','Because the Archive woke. Every sealed bell in the fortress rang at once. The King knew what that meant.'],['YOU','What does he know about my mother?'],['ROYAL CAPTAIN','That is for the King to answer. I will not pretend I know the whole truth.'],['ROYAL CAPTAIN','The throne room is through the great hall. He is expecting you.']],()=>{document.getElementById('objective').textContent='CHAPTER IV · Enter the throne room and speak to King Aldric.';showToast('NEW OBJECTIVE · THE KING’S AUDIENCE');});return;}
         if(currentInteractTarget?.id==='c4scribe'){c4RecordFound=true;playScene([['PALACE SCRIBE','The royal register was altered many years ago. A family name was removed by direct order of the Crown.'],['YOU','My mother?'],['PALACE SCRIBE','I cannot say more. But I copied one line before the page was sealed: “She asked the King to keep the child beyond the Archive’s reach.”'],['YOU','Where is the original?'],['PALACE SCRIBE','Locked in the western record room. The King holds the key.']],()=>{showToast('CLUE DISCOVERED · THE ERASED REGISTER');note('The royal register says your mother asked the King to keep you away from the Archive.');});return;}
-        if(currentInteractTarget?.id==='c4king'){c4KingSpoken=true;playScene([['KING ALDRIC','So. The Archive has answered you at last.'],['YOU','You knew it would recognise me.'],['KING ALDRIC','I knew your mother feared this day. She came to me before you were old enough to remember her.'],['YOU','What did she ask you to do?'],['KING ALDRIC','To keep you away from the Archive. To erase your family from the royal record. And to let the kingdom believe she had vanished.'],['YOU','Why?'],['KING ALDRIC','Because the Archive does not merely preserve memories. It can command the systems that shaped this kingdom. Your family can open what the Crown cannot.'],['KING ALDRIC','But there is something your mother hid even from me. The old observatory has begun to shine again. Find what she left there.']],()=>{document.getElementById('objective').textContent='CHAPTER IV · Investigate the old observatory beyond the fortress. Enter the domed building beside the western wall.';c4ObsUnlocked=true;showToast('MAIN QUEST UPDATED · THE MOTHER’S TRAIL');note('King Aldric revealed that your family can open the Archive. The old observatory may hold your mother’s hidden message.');});return;}
+        if(currentInteractTarget?.id==='c4king'){c4KingSpoken=true;playScene([['KING ALDRIC','So. The Archive has answered you at last.'],['YOU','You knew it would recognise me.'],['KING ALDRIC','I knew your mother feared this day. She came to me before you were old enough to remember her.'],['YOU','What did she ask you to do?'],['KING ALDRIC','To keep you away from the Archive. To erase your family from the royal record. And to let the kingdom believe she had vanished.'],['YOU','Why?'],['KING ALDRIC','Because the Archive does not merely preserve memories. It can command the systems that shaped this kingdom. Your family can open what the Crown cannot.'],['KING ALDRIC','But there is something your mother hid even from me. The old observatory has begun to shine again. Find what she left there.'],['KING ALDRIC','I have much to tell you, but not here. Meet me in my private chamber when the court has dispersed.']],()=>{document.getElementById('objective').textContent='CHAPTER IV · Investigate the old observatory beyond the fortress. Enter the domed building beside the western wall.';c4ObsUnlocked=true;showToast('MAIN QUEST UPDATED · THE MOTHER’S TRAIL');note('King Aldric revealed that your family can open the Archive. The old observatory may hold your mother’s hidden message.');});return;}
         return;
       }
       if(chapter3Active){
@@ -1369,9 +1348,9 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
     const around=(c,r)=>[[c+1,r],[c-1,r],[c,r+1],[c,r-1]].filter(([a,b])=>openCell(a,b));
     const shadeSkin=new THREE.MeshBasicMaterial({color:0x0b0612,transparent:true,opacity:.92}),shadeEye=new THREE.MeshBasicMaterial({color:0xff5a36,fog:false});
     const shades=[[9,3],[3,5],[7,7]].map(([c,r])=>{const g=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.7,14,10),shadeSkin);body.scale.set(1,1.5,1);g.add(body);for(const d of [-.22,.22]){const e=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),shadeEye);e.position.set(d,.45,.66);g.add(e);}g.position.set(cellX(c),1.2,cellZ(r));chapter3World.add(g);return {g,home:[c,r],c,r,to:[c,r],chase:false};});
-    const fade=document.getElementById('fade');const dmgOverlay=document.createElement('div');dmgOverlay.style.cssText='position:fixed;inset:0;background:rgba(125,20,20,0.45);opacity:0;pointer-events:none;z-index:4;transition:opacity .15s';document.body.appendChild(dmgOverlay);
+    const fade=document.createElement('div');fade.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;transition:opacity .5s';document.body.appendChild(fade);
     let grace=0,audio;
-    function growl(){shake=.8;audio=audio||audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx=audio;audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(45,t+1);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.1);}
+    function growl(){shake=.8;audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(45,t+1);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.1);}
     function firstStep(from,goal){const q=[{p:from,n:0}],seen=new Set([from+'']);for(const it of q){for(const p of around(...it.p)){if(seen.has(p+''))continue;seen.add(p+'');const step={p,n:it.n+1,first:it.first||p};if(p+''===goal+'')return step;q.push(step);}}return null;}
     function updateShades(dt){
       if(!chapter3Active||!controls.isLocked||talking)return;
@@ -1402,12 +1381,12 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
       camera.getWorldDirection(lookDir);torch.position.copy(camera.position);torch.target.position.copy(camera.position).addScaledVector(lookDir,6);uTorch.value=torchOn?1.8:0;torch.intensity=torchOn?(chapter3Active?80:55):0;
       for(const m of symbols){toSymbol.copy(m.position).sub(camera.position);const d=toSymbol.length(),seen=torchOn&&d<12&&toSymbol.normalize().dot(lookDir)>.82;if(seen&&!m.visible&&!m.userData.found){m.userData.found=true;showToast('A HIDDEN SYMBOL APPEARS');}m.visible=seen;}
       staminaBar.style.opacity=stamina<maxStamina?1:0;staminaFill.style.width=(stamina/maxStamina*100)+'%';staminaFill.style.background=winded?'#c96b5a':'#d7b76d';
-      survivalHud.style.display=(chapter3Active||chapter4Active)?'block':'none';refreshSurvival();if(damageFlash>0){damageFlash=Math.max(0,damageFlash-dt);dmgOverlay.style.opacity=damageFlash>0?Math.min(1,damageFlash*2.5):0;}else if(dmgOverlay.style.opacity!=='0'){dmgOverlay.style.opacity='0';}
+      survivalHud.style.display=(chapter3Active||chapter4Active)?'block':'none';refreshSurvival();if(damageFlash>0){damageFlash=Math.max(0,damageFlash-.016);fade.style.background='rgba(125,20,20,'+(damageFlash*.55)+')';fade.style.opacity=damageFlash>0?.35:0;}
     }
 
     // ---- Part 3: Idris, landmarks, sound, shake ----
     let idris=0,tune=0,shake=0,seenCells=new Set(),dripIn=2,humIn=0,fallGain;
-    function beep(f,dur,vol,type='sine'){audio=audio||audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx=audio;audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(Math.max(vol,.002),t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur);}
+    function beep(f,dur,vol,type='sine'){audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(Math.max(vol,.002),t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur);}
     const part=(geo,color,x,y,z,parent=chapter3World,opacity=1)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity}));m.position.set(x,y,z);parent.add(m);return m;};
     function addThing(key,x,z,label){const m=new THREE.Group();m.position.set(x,0,z);chapter3World.add(m);info[key]=[label];deep.push({m,key,got:false});return m;}
     const man=addThing('I',296,-24,'Talk to Idris');part(new THREE.CylinderGeometry(.28,.42,1.3,10),0x5a4638,0,.65,0,man);part(new THREE.SphereGeometry(.24,12,10),0xb98a6a,0,1.55,0,man);
@@ -1445,7 +1424,7 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
       const c=Math.round((px-248)/8),r=Math.round((pz+32)/8);if(px>243)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)seenCells.add((c+a)+','+(r+b));
       if((dripIn-=dt)<0){dripIn=2+Math.random()*3;beep(900+Math.random()*700,.25,.04);}
       const d=Math.hypot(px-312,pz+28);if(idris>0&&!hard&&d<45&&(humIn-=dt)<0){humIn=6;order.map(n=>FREQ[n]).forEach((f,i)=>setTimeout(()=>beep(f,.6,.14*(1-d/45)),i*450));}
-      if(!fallGain){audio=audio||audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx=audio;const buf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;const src=audio.createBufferSource(),low=audio.createBiquadFilter();src.buffer=buf;src.loop=true;low.frequency.value=900;fallGain=audio.createGain();fallGain.gain.value=0;src.connect(low).connect(fallGain).connect(audio.destination);src.start();}
+      if(!fallGain){audio=audio||new AudioContext();const buf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;const src=audio.createBufferSource(),low=audio.createBiquadFilter();src.buffer=buf;src.loop=true;low.frequency.value=900;fallGain=audio.createGain();fallGain.gain.value=0;src.connect(low).connect(fallGain).connect(audio.destination);src.start();}
     }
 
     // ---- Cinematic conversations (all chapters) ----
@@ -1561,19 +1540,6 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
       else if(camera.position.x<262){fin=2;escapeSwarm.visible=false;rewardCoins(100,'CHAPTER III COMPLETE');playScene([[N,'You made it. I thought the dark had kept you.'],[Y,'She was real. All of it was real.',true],[N,'Then do not go up yet. There are boots in the tavern. Royal guards.'],[Y,'They know.'],['CAPTAIN','Keeper. The King has been waiting a very long time to meet you.',true],['','END OF CHAPTER III · BENEATH ELDORIA']],()=>{say('CHAPTER III COMPLETE. The royal guards are waiting above.');setTimeout(()=>{if(fin===2){talking=false;document.getElementById('dialogue').style.display='none';c4Transition.style.display='grid';}},1800);});}
     }
 
-
-    function showFinale(){
-      controls.unlock();talking=false;
-      ['dialogue','shopPanel','journal'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
-      const old=document.getElementById('finaleScreen');if(old)old.remove();
-      const panel=document.createElement('div');panel.id='finaleScreen';
-      panel.style.cssText='position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,rgba(47,76,82,.42),rgba(3,7,10,.98) 72%);color:#eee4cf;text-align:center;font-family:Georgia,serif;';
-      panel.innerHTML='<div style="max-width:760px;padding:clamp(28px,5vw,58px);border:1px solid #b59a69;background:linear-gradient(145deg,#17252bF2,#080d12F5);box-shadow:0 25px 100px #000"><div style="font-size:11px;letter-spacing:5px;color:#c9ad76">THE KINGDOM OF ECHOES · A COMPLETE STORY</div><h1 style="font-size:clamp(30px,5vw,48px);letter-spacing:5px;color:#f0dfb8;margin:22px 0 8px">THE AWAKENING</h1><div style="width:90px;height:1px;background:#b59a69;margin:22px auto"></div><p style="font-size:18px;line-height:1.9;color:#ddd4c2">The Archive remembers. The Crown has lost its claim. And somewhere in the quiet halls of Eldoria, the voices of the past are finally free to rest.</p><p style="font-size:14px;line-height:1.8;color:#b9b8ad">Your journey began with a letter from someone who should have been gone. It ends with the truth she left behind. The future of Eldoria is no longer written by its kings, but by the people who remember.</p><div style="margin-top:28px;color:#c9ad76;letter-spacing:3px;font-size:12px">CHAPTERS I–IV · THE END</div><div style="margin-top:26px"><button id="finalCredits" style="padding:12px 20px;letter-spacing:2px">VIEW CREDITS</button><button id="finalMenu" style="padding:12px 20px;letter-spacing:2px">RETURN TO TITLE</button></div></div>';
-      document.body.appendChild(panel);
-      document.getElementById('finalCredits').onclick=()=>{panel.querySelector('div').innerHTML='<div style="font-size:11px;letter-spacing:5px;color:#c9ad76">THE KINGDOM OF ECHOES</div><h1 style="font-size:38px;letter-spacing:4px;color:#f0dfb8">CREDITS</h1><p style="line-height:2;color:#ddd4c2">An original story adventure<br>Created for the game development challenge<br><br>Story · World · Characters · Gameplay<br><br>Thank you for playing.</p><p style="color:#c9ad76;letter-spacing:3px">THE END</p><button id="creditsBack">BACK</button>';document.getElementById('creditsBack').onclick=()=>showFinale();};
-      document.getElementById('finalMenu').onclick=()=>location.reload();
-    }
-
     function animate(){
       requestAnimationFrame(animate);
       const dt=Math.min(clock.getDelta(),.05);updateGear(dt);
@@ -1587,7 +1553,7 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
         camera.position.y=1.7;
         // Keep Chapter I inside the village bounds, but allow the full Chapter II
         // capital footprint (including the eastern/lower-market district).
-        if(chapter4Active){camera.position.x=THREE.MathUtils.clamp(camera.position.x,c4InsideHall?407:377,c4InsideHall?433:463);camera.position.z=THREE.MathUtils.clamp(camera.position.z,c4InsideHall?-58.2:-53,31);if(c4InsideObs){camera.position.x=THREE.MathUtils.clamp(camera.position.x,441.8,452.2);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-27.2,-16.8);}else if(!c4InsideHall){const px=camera.position.x,pz=camera.position.z;const blocks=[{minX:405.2,maxX:434.8,minZ:-31.2,maxZ:-17.1},{minX:440.5,maxX:453.5,minZ:-28.5,maxZ:-15.8},{minX:385.25,maxX:394.75,minZ:7.7,maxZ:16.3},{minX:445.25,maxX:454.75,minZ:7.7,maxZ:16.3},{minX:385.25,maxX:394.75,minZ:-11.3,maxZ:-2.7},{minX:445.25,maxX:454.75,minZ:-11.3,maxZ:-2.7}];for(const r of blocks){if(px>r.minX&&px<r.maxX&&pz>r.minZ&&pz<r.maxZ){const dl=px-r.minX,dr=r.maxX-px,dt=pz-r.minZ,db=r.maxZ-pz,m=Math.min(dl,dr,dt,db);if(m===dl)camera.position.x=r.minX-.25;else if(m===dr)camera.position.x=r.maxX+.25;else if(m===dt)camera.position.z=r.minZ-.25;else camera.position.z=r.maxZ+.25;}}}}
+        if(chapter4Active){camera.position.x=THREE.MathUtils.clamp(camera.position.x,c4InsideHall?407:377,c4InsideHall?433:463);camera.position.z=THREE.MathUtils.clamp(camera.position.z,c4InsideHall?-58.2:-53,31);if(c4InsideObs){camera.position.x=THREE.MathUtils.clamp(camera.position.x,441.8,452.2);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-27.2,-16.8);}else if(!c4InsideHall&&!Z){const px=camera.position.x,pz=camera.position.z;const blocks=[{minX:405.2,maxX:434.8,minZ:-31.2,maxZ:-17.1},{minX:440.5,maxX:453.5,minZ:-28.5,maxZ:-15.8},{minX:385.25,maxX:394.75,minZ:7.7,maxZ:16.3},{minX:445.25,maxX:454.75,minZ:7.7,maxZ:16.3},{minX:385.25,maxX:394.75,minZ:-11.3,maxZ:-2.7},{minX:445.25,maxX:454.75,minZ:-11.3,maxZ:-2.7}];for(const r of blocks){if(px>r.minX&&px<r.maxX&&pz>r.minZ&&pz<r.maxZ){const dl=px-r.minX,dr=r.maxX-px,dt=pz-r.minZ,db=r.maxZ-pz,m=Math.min(dl,dr,dt,db);if(m===dl)camera.position.x=r.minX-.25;else if(m===dr)camera.position.x=r.maxX+.25;else if(m===dt)camera.position.z=r.minZ-.25;else camera.position.z=r.maxZ+.25;}}}}
          else if(chapter3Active){camera.position.x=THREE.MathUtils.clamp(camera.position.x,145.2,chapter3GateAwake?339.5:236.2);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-34.5,34.5);const px=camera.position.x,pz=camera.position.z;for(const r of caveMazeRects){if(pz>r.minZ&&pz<r.maxZ&&px>r.minX&&px<r.maxX){const left=Math.abs(px-r.minX),right=Math.abs(r.maxX-px),top=Math.abs(pz-r.minZ),bottom=Math.abs(r.maxZ-pz),m=Math.min(left,right,top,bottom);if(m===left)camera.position.x=r.minX-.02;else if(m===right)camera.position.x=r.maxX+.02;else if(m===top)camera.position.z=r.minZ-.02;else camera.position.z=r.maxZ+.02;}}}
         else if(chapter2Active){
           camera.position.x=THREE.MathUtils.clamp(camera.position.x,26,112.2);
@@ -1638,8 +1604,234 @@ function setCapitalRootsVisible(v){scene.children.forEach(o=>{if(o!==chapter3Wor
       updateInteractPrompt();
       renderer.render(scene,camera);
     }
+    // --- Chapter IV: private chamber, courier quest, Chapter IV save ---
+    let c4InChamber=false,c4ChamberDone=false,c4Courier=0; // 0 new, 1 searching, 2 satchel found, 3 done
+    const chamber=new THREE.Group();scene.add(chamber);chamber.visible=false;
+    function chBox(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c4mat(c));m.position.set(x,y,z);chamber.add(m);return m;}
+    chBox(420,-.1,-44,14,.2,14,0x4a3428);chBox(420,.02,-44,7,.04,8,0x6c2730);
+    for(const [x,z,w,d] of [[420,-51,14,.4],[420,-37,14,.4],[413,-44,.4,14],[427,-44,.4,14]])chBox(x,2.5,z,w,5,d,0x5d5650);
+    chBox(420,1,-47,3.4,.18,1.6,0x6b4a2b);for(const x of [418.6,421.4])chBox(x,.5,-47,.15,1,1.4,0x3d2a1a);
+    chBox(420,1.11,-47,1.6,.03,1,0xd8c596);
+    chBox(414,2,-46,1,4,5,0x3d2a1a);for(let i=0;i<12;i++)chBox(414.55,.8+(i%3),-48+Math.floor(i/3)*1.2,.2,.7,.8,[0x6c2730,0x2f5a50,0x8a6a35][i%3]);
+    chBox(426.5,1.2,-45,.8,2.4,3.4,0x6f6a64);chBox(426.05,.7,-45,.2,1.1,1.8,0xff8a30).material.emissive.setHex(0xc04a10);
+    const fire=new THREE.PointLight(0xff9a50,1.6,16);fire.position.set(425,1.6,-45);chamber.add(fire);
+    const lamp=new THREE.PointLight(0xffe2b0,1.2,22);lamp.position.set(420,4,-43);chamber.add(lamp);chamber.add(new THREE.AmbientLight(0xffffff,.25));
+    const satchel=c4person(401,-10.5,0x6a4a7a,'COURIER');satchel.visible=false;
+    hallBox(431,1.8,-53,.3,3.6,2.2,hallGold);
+    const c4say=t=>{document.getElementById('objective').textContent=t;note(t);};
+    function setChamber(v){c4InChamber=v;chamber.visible=v;chapter4World.visible=!v&&chapter4Active;camera.position.set(420,1.7,v?-39:-52);camera.rotation.set(0,v?0:Math.PI,0);}
+    const c4BasePrompt=updateInteractPrompt,c4BaseInteract=interact;
+    function c4Extra(){
+      const t=[],add=(id,label,x,z,r=3.4)=>t.push({id,label,r,pos:new THREE.Vector3(x,1.7,z)});
+      if(c4InChamber){add('x_exit','Return to the throne hall',420,-38,2.5);add('x_desk','Read the King’s documents',420,-47);}
+      else if(c4InsideHall){if(c4KingSpoken)add('x_enter','Enter the King’s private chamber',429,-53,6);}
+      else if(!c4InsideObs){if(c4Courier!==3)add('x_page','Speak to the stable page about the courier',399,-3);if(c4Courier===1)['Crow','Wren','Lark'].forEach((n,i)=>add('x_name'+n,'Call him '+n,398+i*3,-9,2.2));}
+      return t;
+    }
+    updateInteractPrompt=function(){
+      if(c4InChamber){const c=camera.position;c.x=Math.max(415.4,Math.min(425,c.x));c.z=Math.max(-45.6,Math.min(-37.8,c.z));}
+      c4BasePrompt();
+      if(!chapter4Active||talking||start.style.display!=='none'||['paper','backpack','pause','shopPanel'].some(i=>document.getElementById(i).style.display==='grid'))return;
+      let best=null;for(const o of c4Extra()){const d=Math.hypot(o.pos.x-camera.position.x,o.pos.z-camera.position.z);if(d<o.r&&(!best||d<best.d))best={...o,d};}
+      if(c4InChamber&&!best){currentInteractTarget=null;interactPrompt.style.display='none';return;}
+      if(best){currentInteractTarget=best;interactPrompt.style.display='block';interactText.textContent=best.label.toUpperCase();}
+    };
+    interact=function(){
+      const id=currentInteractTarget?.id;
+      if(!chapter4Active||!String(id).startsWith('x_'))return c4BaseInteract();
+      if(talking)return;focusPoint=currentInteractTarget.pos?.clone()||null;closeShot=false;openedAt=performance.now();currentInteractTarget=null;
+      if(id==='x_enter'){setChamber(true);c4say('BEHIND CLOSED DOORS · Read the documents on the King’s desk.');}
+      if(id==='x_exit')setChamber(false);
+      if(id==='x_desk')playScene([['KING ALDRIC','That letter is in your mother’s hand. She was the last Keeper of the Archive.'],['YOU','Keeper? She told me she copied records.'],['KING ALDRIC','She did. The records were memories, and the Archive wanted hers. Then it wanted yours.'],['YOU','And you let her face it alone?'],['KING ALDRIC','I sealed it and erased her name. I called that protection. She called it delay.'],['KING ALDRIC','The observatory holds what she would not trust to me.']],()=>{if(!c4ChamberDone){c4ChamberDone=true;rewardCoins(60,'BEHIND CLOSED DOORS');showQuestComplete('BEHIND CLOSED DOORS');}c4ObsUnlocked=true;c4say('THE OBSERVATORY · Leave the hall and enter the Old Observatory.');});
+      if(id==='x_page'){
+        if(c4Courier===0){c4Courier=1;satchel.visible=true;playScene([['STABLE PAGE','Bram, the royal courier, never came in. The mist took his name, and he stands lost west of the hall. He answers only to what his mother called him: a small brown bird, louder than its size.']],()=>c4say('THE FORGOTTEN NAME · Find Bram west of the hall and call him back.'));}
+        else if(c4Courier===1)playScene([['STABLE PAGE','A small brown bird, louder than its size. He is west of the hall.']],()=>{});
+        else{c4Courier=3;rewardCoins(45,'THE MISSING COURIER');showQuestComplete('THE MISSING COURIER');playScene([['STABLE PAGE','Bram knows himself again. He says the Archive is taking names first, then people.']],()=>{});}
+      }
+      if(id.startsWith('x_name')){if(id==='x_nameWren'){c4Courier=2;satchel.visible=false;playWorldSound('pickup');c4say('Bram remembers, and runs home. Tell the stable page.');}else note('He does not turn. That is not his name.');}
+    };
+    const C4KEY='koe_c4_v1';
+    document.getElementById('saveGame').addEventListener('click',()=>localStorage.setItem(C4KEY,JSON.stringify({active:chapter4Active,x:c4InChamber?420:camera.position.x,z:c4InChamber?-52:camera.position.z,c4InsideHall,c4InsideObs,c4CaptainSpoken,c4Unlocked,c4KingSpoken,c4RecordFound,c4ObsUnlocked,c4ObsNodes,c4ObsComplete,c4ChamberDone,c4Courier,health,maxHealth,maxStamina,ward:!!window.archiveWard,objective:document.getElementById('objective').textContent})));
+    document.getElementById('loadGame').addEventListener('click',()=>{
+      const d=JSON.parse(localStorage.getItem(C4KEY)||'null');c4InChamber=false;chamber.visible=false;
+      if(!d?.active){chapter4Active=false;chapter4World.visible=false;return;}
+      startChapter4();
+      ({c4InsideHall,c4InsideObs,c4CaptainSpoken,c4Unlocked,c4KingSpoken,c4RecordFound,c4ObsUnlocked,c4ObsNodes,c4ObsComplete,c4ChamberDone,c4Courier,health,maxHealth,maxStamina}=d);window.archiveWard=d.ward;
+      c4HallInterior.visible=c4InsideHall;c4ObsInterior.visible=c4InsideObs;c4ObsExterior.visible=!c4InsideObs;satchel.visible=c4Courier===1;
+      obsNodes.forEach((n,i)=>{if(i<c4ObsNodes){n.material.color.setHex(0x9de1e2);n.material.emissive.setHex(0x55c5ca);}});
+      camera.position.set(d.x,1.7,d.z);document.getElementById('objective').textContent=d.objective;refreshSurvival();
+    });
+    // keep the player out of the observatory's central instrument
+    const c4ObsBase=updateInteractPrompt;
+    updateInteractPrompt=function(){
+      if(chapter4Active&&c4InsideObs){const c=camera.position,dx=c.x-447,dz=c.z+22,d=Math.hypot(dx,dz);if(d<2.5&&d>0){c.x=447+dx/d*2.5;c.z=-22+dz/d*2.5;}}
+      c4ObsBase();
+    };
+    // --- Forgotten District + Archive Sanctuary ---
+    let Z='',Q={m:0,got:{},s:{},lever:0};
+    const zones={d:new THREE.Group(),a:new THREE.Group()},solids=[];
+    for(const [k,g] of Object.entries(zones)){scene.add(g);g.visible=false;const put=(x,y,z,w,h,d,c)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c4mat(c));o.position.set(x,y,z);g.add(o);};
+      put(420,-.1,-43,50,.2,20,k==='d'?0x6b6252:0x232b38);put(420,2,-53.3,50,4,.4,0x45454d);for(const x of [395,445])put(x,2,-43,.4,4,20,0x45454d);
+      g.add(new THREE.AmbientLight(k==='d'?0xffe8c8:0x6fa8ff,k==='d'?.8:.45));const l=new THREE.PointLight(k==='d'?0xffc080:0x66ffee,1.3,45);l.position.set(420,6,-43);g.add(l);
+      if(k==='d')[401,411,429,439].forEach((x,i)=>{put(x,1.6,-50,6,3.2,4,[0x9a7b5f,0x7d8a72,0x8c6f6a,0x6f7f8c][i]);put(x,3.5,-50,6.6,.6,4.6,0x5a2f2a);put(x,.9,-47.9,1.1,1.8,.1,0x3a2414);solids.push([x-3.4,x+3.4,-53,-47.6]);});
+      else for(const x of [402,411,429,438])for(const z of [-37,-49]){put(x,2.5,z,1,5,1,0x596378);put(x,5.1,z,1.4,.3,1.4,0x7ff0e0);}}
+    for(const z of [-2.2,2.2])c4box(378.5,2,z,.6,4,.6,c4trim);c4box(378.5,4.2,0,.7,.5,5,c4wood);
+    const items=[];function item(zone,key,x,z,label,c){const o=new THREE.Mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.8}));o.position.set(x,.7,z);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,6,6),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.45}));beam.position.y=2.5;o.add(beam);zones[zone].add(o);items.push({zone,key,x,z,label,o});}
+    [[382,-6],[412,-46],[456,-46]].forEach(([x,z])=>item('d','ore',x,z,'Pick up star iron',0x7aa0ff));
+    zones.d.clear();solids.length=0;
+    {const g=zones.d,mat=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.85,emissive:c,emissiveIntensity:e});
+    const put=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o;},B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),C=(a,b,h,n=12)=>new THREE.CylinderGeometry(a,b,h,n);
+    put(B(92,.2,90),mat(0x55663f),420,-.1,-11);for(const x of [400,420,440])put(B(6,.04,84),mat(0x8a7a62),x,.02,-11);for(const z of [8,-8,-27])put(B(86,.05,5),mat(0x8a7a62),420,.02,z);
+    for(const [x,z,w,d] of [[420,-54,90,1],[420,32,90,1],[376,-11,1,86],[464,-11,1,86]])put(B(w,3.5,d),mat(0x6c685f),x,1.75,z);
+    const walls=[0xd8c3a0,0xa9b7a0,0xc79a8a,0x9fb0c4],roofs=[0x8a3b2e,0x4a5a6e,0x6e4a2e],win=mat(0xffd27a,.9),wood=mat(0x4a2e1a);
+    let n=0;for(const x of [392,408,432,448])for(const z of [16,0,-16,-38]){const h=3+(n%3)*.6;put(B(6,h,5),mat(walls[n%4]),x,h/2,z);put(new THREE.ConeGeometry(4.6,2.4,4),mat(roofs[n%3]),x,h+1.2,z).rotation.y=Math.PI/4;put(B(1.1,2,.1),wood,x,1,z+2.55);for(const dx of [-1.9,1.9])put(B(.9,.9,.1),win,x+dx,1.8,z+2.55);put(B(.5,1.4,.5),mat(0x6c685f),x+1.8,h+1.4,z-1);solids.push([x-3.4,x+3.4,z-2.9,z+2.9]);n++;}
+    for(const [x,z] of [[396,8],[444,8],[396,-27],[444,-8],[416,20],[424,-20]]){put(C(.1,.14,3.4),wood,x,1.7,z);put(new THREE.SphereGeometry(.28,10,8),win,x,3.5,z);}
+    for(const [x,z] of [[382,12],[382,-30],[458,10],[458,-34],[400,27],[440,27],[400,-49],[440,-49]]){put(C(.3,.4,2),wood,x,1,z);put(new THREE.IcosahedronGeometry(1.7,1),mat(0x3f6b3a),x,3,z);}
+    [0xb84a3a,0x3a7a9a,0xc99a3a].forEach((c,i)=>{const x=412+i*8,z=-27;put(B(3,.9,1.4),wood,x,.45,z-3);put(B(3.4,.15,2),mat(c),x,2.4,z-3);for(const dx of [-1.5,1.5])put(B(.12,2.4,.12),wood,x+dx,1.2,z-3);for(let k=-1;k<2;k++)put(new THREE.SphereGeometry(.22,8,6),mat(0xd08030),x+k*.7,1.1,z-3);solids.push([x-1.9,x+1.9,z-4,z-2]);});
+    put(C(2.2,2.5,.8,18),mat(0x8f8b80),420,.4,8);put(C(1.8,1.8,.1,18),mat(0x4fb8d0,.4),420,.82,8);put(C(.25,.35,2.4),mat(0x8f8b80),420,1.8,8);solids.push([417.6,422.4,5.6,10.4]);
+    put(B(5,.3,3),mat(0x2a2630),420,.1,-50);put(B(3,.1,1.6),mat(0x66ffee,1),420,.27,-50);
+    for(const [c,i] of [[0xfff0d8,.7],[0x8899bb,.35]])g.add(new THREE.AmbientLight(c,i*.8));const sun=new THREE.DirectionalLight(0xffd9a0,.9);sun.position.set(20,40,30);g.add(sun);}
+    const mapDraw=drawCityMinimap;
+    drawCityMinimap=function(){mapDraw();if(!chapter4Active||!Z)return;const c=document.getElementById('miniMap'),x=c.getContext('2d'),w=c.width,h=c.height;
+      const X=v=>(v-374)/92*w,Y=v=>(v+56)/90*h,dot=(a,b,col,r=3)=>{x.fillStyle=col;x.beginPath();x.arc(X(a),Y(b),r,0,7);x.fill();};
+      x.fillStyle='#141c1e';x.fillRect(0,0,w,h);x.fillStyle='#8a7a62';for(const r of solids)if(Z==='d')x.fillRect(X(r[0]),Y(r[2]),X(r[1])-X(r[0]),Y(r[3])-Y(r[2]));
+      for(const t of targets())dot(t.pos.x,t.pos.z,t.id.startsWith('y_item')?'#ffd34d':'#66ffee');
+      if(Z==='d')for(const n of Object.values(npcs))dot(n[0],n[1],'#66ffee');
+      items.forEach((i,n)=>{if(i.zone===Z&&i.o.visible&&!Q.got[n])dot(i.x,i.z,'#ffd34d');});dot(camera.position.x,camera.position.z,'#ff5050',4);};
+    items.forEach(i=>{if(i.zone==='d'){zones.d.add(i.o);i.o.scale.setScalar(1.6);i.o.position.y=1;}});
+    const npcs={baker:[402,8,0xc9a06a,'Talk to Hana the baker'],elder:[446,-30,0x6a6a7a,'Talk to old Wenna'],smith:[390,-24,0x5a3a2a,'Talk to Garrick the blacksmith'],trader:[436,12,0x3f6a5a,'Talk to Ivo the trader'],guard:[420,-8,0x4b5865,'Talk to Sergeant Dane']};
+    for(const n of Object.values(npcs))zones.d.add(c4person(n[0],n[1],n[2],'CITIZEN'));
+    const need={ore:3,crate:3,note:2},count=k=>items.filter(i=>i.key===k&&Q.got[items.indexOf(i)]).length;
+    const sides={smith:['ore',60,'THE BLACKSMITH’S STAR IRON',['GARRICK','My forge needs star iron. Three pieces fell across this district.'],['GARRICK','This will hold an edge against anything the Archive sends.']],
+      trader:['crate',55,'THE MISSING GOODS',['IVO','Three crates vanished overnight. Find them before my family starves.'],['IVO','All three. And each one stamped with the palace seal. Strange.']],
+      guard:['note',70,'A TRAITOR AT COURT',['SERGEANT DANE','Someone at court leaves coded notes here. Bring me both, quietly.'],['SERGEANT DANE','The chancellor’s hand. He has been feeding names to the Archive.']]};
+    const levers=[['moon','Pull the Moon lever',408],['crown','Pull the Crown lever',420],['echo','Pull the Echo lever',432]];
+    for(const l of levers){const o=new THREE.Mesh(new THREE.BoxGeometry(.4,1.6,.4),c4mat(0xc6a45f));o.position.set(l[2],.8,-44);zones.a.add(o);}
+    const talk=(lines,done)=>playScene(lines,done||(()=>{}));
+    const win=(name,g)=>{rewardCoins(g,name);showQuestComplete(name);};
+    const V={on:[1,0,1,0,0],round:0,pos:0,busy:false,tail:-1,now:0},bg0=scene.background,sky=new THREE.Color(0x6d87ad);
+    const lamps=[[396,8],[416,20],[444,8],[444,-8],[396,-27]],songs=[408,420,432],c4tune=[0,2,1,2,0],path=[[424,-6],[424,-27],[440,-27],[440,-44],[420,-44]];
+    const hood=c4person(424,-6,0x1c1420,'CITIZEN');zones.d.add(hood);hood.visible=false;
+    const crystals=songs.map((x,i)=>{const col=[0xff5a5a,0x5aff8a,0x5aa0ff][i],o=new THREE.Mesh(new THREE.OctahedronGeometry(.8),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.15}));o.position.set(x,1.4,-48);zones.a.add(o);return o;});
+    const c4flash=(i,ms=0)=>setTimeout(()=>{crystals[i].material.emissiveIntensity=2.2;beep(330+i*140,.35,.08);setTimeout(()=>crystals[i].material.emissiveIntensity=.15,450);},ms);
+    const orbs=lamps.map(([x,z])=>{const o=new THREE.Mesh(new THREE.SphereGeometry(.45,12,8),new THREE.MeshBasicMaterial({color:0x333844}));o.position.set(x,3.5,z);zones.d.add(o);return o;});
+    const paint=()=>orbs.forEach((o,i)=>o.material.color.setHex(Q.m>1||V.on[i]?0xffd27a:0x333844));
+    lamps.forEach(([x,z],i)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#10151c';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#ffe2a0';g.font='bold 40px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,32,34);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));sp.position.set(x,4.6,z);sp.scale.set(1.2,1.2,1);zones.d.add(sp);});
+    const lampText=()=>c4say('LIGHT ALL 5 LAMPS · '+V.on.map((v,i)=>(i+1)+(v?' ●':' ○')).join('  '));
+    let turns=0;
+    function sing(){V.pos=0;V.busy=true;const n=3+V.round;c4tune.slice(0,n).forEach((i,k)=>c4flash(i,700*k+300));setTimeout(()=>V.busy=false,700*n+300);}
+    function tick(){const now=performance.now(),dt=Math.min(.05,(now-V.now)/1000);V.now=now;if(Z!=='d'||talking)return;
+      if(V.tail<0)return;const goal=path[V.tail],h=hood.position,dx=goal[0]-h.x,dz=goal[1]-h.z,d=Math.hypot(dx,dz),far=Math.hypot(camera.position.x-h.x,camera.position.z-h.z);
+      if(far<4||far>18){V.tail=-1;hood.visible=false;c4say((far<4?'He saw you.':'You lost him.')+' Speak to Sergeant Dane to try again.');return;}
+      if(d<.2){if(++V.tail===path.length){V.tail=-1;Q.s.guard=2;win('A TRAITOR AT COURT',70);c4say('He met the chancellor at the sanctuary stair. Tell no one but Dane.');}return;}
+      h.x+=dx/d*2.6*dt;h.z+=dz/d*2.6*dt;hood.rotation.y=Math.atan2(dx,dz);}
+    function go(z,x,pz){Z=z;V.lit=[];V.tail=-1;V.round=0;V.busy=false;hood.visible=false;V.on=[1,0,1,0,0];paint();scene.background=z==='d'?sky:bg0;for(const k in zones)zones[k].visible=k===z;chapter4World.visible=!z&&chapter4Active;items.forEach((i,n)=>i.o.visible=!Q.got[n]);camera.position.set(x,1.7,pz);camera.rotation.set(0,0,0);}
+    function targets(){const t=[],add=(id,label,x,z,r=3)=>t.push({id:'y_'+id,label,r,pos:new THREE.Vector3(x,1.7,z)});
+      if(Z==='d'){add('home','Return to the royal courtyard',420,29);for(const k in npcs)add(k,npcs[k][3],npcs[k][0],npcs[k][1]);if(Q.m===1)lamps.forEach((l,i)=>add('lamp'+i,`Turn lamp ${i+1} (also flips ${(i+4)%5+1} and ${(i+1)%5+1})`,l[0],l[1]));if(Q.s.trader===1)['porter','carter','widow'].forEach((w,i)=>add('accuse'+w,'Accuse the '+w,431+i*5,8,2.4));if(Q.m>=3)add('down','Descend into the Archive Sanctuary',420,-50,3.5);}
+      else if(Z==='a'){add('up','Climb back to the district',420,-34);if(Q.m===3){add('read','Read the inscription',420,-51,3.5);levers.forEach(l=>add(l[0],l[1],l[2],-44));}if(Q.m===4){add('song','Listen to the crystal song',420,-40);songs.forEach((x,i)=>add('crys'+i,'Touch the crystal',x,-48,3.5));}if(Q.m===5){add('seal','Choose: seal the Archive',414,-49,3.5);add('free','Choose: awaken the Archive',426,-49,3.5);}}
+      else if(c4InChamber){if(Q.m===2)add('secret','Confront Aldric about Wenna’s story',423,-40);}
+      else if(!c4InsideHall&&!c4InsideObs&&c4KingSpoken)add('gate','Enter the Forgotten District',380,0,4);
+      items.forEach((i,n)=>{if(i.zone!==Z||Q.got[n])return;const open=Q.s.smith===1;i.o.visible=open;if(open)add('item'+n,i.label,i.x,i.z,2.4);});
+      return t;}
+    function act(id){
+      if(id==='gate'){go('d',420,25);c4say('THE FORGOTTEN DISTRICT · Speak with Hana and the neighbours.');}
+      else if(id==='home')go('',384,0);else if(id==='down')go('a',420,-37);else if(id==='up')go('d',420,-46);
+      else if(id==='baker'){if(Q.m===0)talk([['HANA','Seven gone this month, my brother first. They vanish into the mist. Light all five numbered lamps together. Turning one flips it AND the numbers beside it: lamp 2 flips 1, 2 and 3. Lamp 5 sits beside lamp 1.']],()=>{Q.m=1;{turns=0;lampText();}});else talk([['HANA',Q.m<3?'Please keep looking. I still leave his bread out.':'You went below for him. Thank you.']]);}
+      else if(id==='elder'){if(Q.m===2)talk([['WENNA','I was your mother’s nurse. Aldric is no stranger to you, child. He is her brother.'],['YOU','My uncle erased her name?']],()=>c4say('THE KING’S SECRET · Confront Aldric in his private chamber.'));else talk([['WENNA',Q.m<2?'Find the marks first. Then we will speak of your mother.':'Family is what stays when names are taken.']]);}
+      else if(id==='secret')talk([['YOU','You are my uncle.'],['KING ALDRIC','Yes. And I was afraid every day that the Archive would learn it.'],['KING ALDRIC','The way down is in the Forgotten District, between the houses. Go, and judge me afterwards.']],()=>{Q.m=3;win('THE KING’S SECRET',80);c4say('THE ARCHIVE SANCTUARY · Find the stair in the district.');});
+      else if(id.startsWith('lamp')){const i=+id.slice(4);for(const k of [i+4,i,i+1])V.on[k%5]^=1;paint();playWorldSound('pickup');turns++;
+        if(V.on.every(Boolean)){Q.m=2;paint();win('THE DISAPPEARANCES',65);c4say('The light shows a trail to old Wenna’s door. Speak with her.');}
+        else if(turns>=8){turns=0;V.on=[1,0,1,0,0];paint();talk([['HANA','Let me reset them. My brother used to turn lamps 1, 2 and 3, once each.']],lampText);}
+        else lampText();}
+      else if(id==='trader'){if(!Q.s.trader)talk([['IVO','My goods are gone. Three saw it, and only ONE of them tells the truth.'],['PORTER','The carter took them.'],['CARTER','I did not take them.'],['WIDOW','I did not take them.']],()=>{Q.s.trader=1;c4say('THE ONE TRUE WITNESS · Accuse the thief beside Ivo.');});else talk([['IVO',Q.s.trader===2?'A sharp mind. The market thanks you.':'One truth, two lies. Porter, carter or widow?']]);}
+      else if(id.startsWith('accuse')){if(id==='accusewidow'){Q.s.trader=2;win('THE ONE TRUE WITNESS',55);c4say('The widow confesses. Her son is among the missing.');}else talk([['IVO','That cannot be. Count who would be telling the truth.']]);}
+      else if(id==='guard'){if(Q.s.guard===2)talk([['SERGEANT DANE','The chancellor. I will watch him.']]);else talk([['SERGEANT DANE','A hooded man leaves court at dusk. Follow him. Stay more than four paces back, but never lose him.']],()=>{V.tail=0;V.now=performance.now();hood.position.set(424,0,-6);hood.visible=true;c4say('A TRAITOR AT COURT · Tail the hooded man from a distance.');});}
+      else if(id==='song'){if(!V.busy)sing();}
+      else if(id.startsWith('crys')){if(V.busy)return;const i=+id.slice(4);c4flash(i);if(c4tune[V.pos]!==i){V.pos=0;showToast('THE SONG BREAKS · LISTEN AGAIN');return;}if(++V.pos===3+V.round){V.pos=0;talk([['MEMORY',['A girl teaches her brother to read the stars.','He swears an oath to protect her child.','She walks down these stairs alone, smiling.'][V.round]]]);if(++V.round===3){Q.m=5;win('THE MEMORY CHAMBERS',75);c4say('THE AWAKENING · Choose: seal the Archive or awaken it.');}else showToast('LISTEN FOR A LONGER SONG');}}
+      else if(sides[id]){const [k,g,name,ask,done]=sides[id];if(!Q.s[id])talk([ask],()=>{Q.s[id]=1;c4say(name+' · 0/'+need[k]);});else if(Q.s[id]===1&&count(k)>=need[k])talk([done],()=>{Q.s[id]=2;win(name,g);});else talk([Q.s[id]===2?done:ask]);}
+      else if(id==='read')talk([['INSCRIPTION','First the night that hides, then the ruler who forgets, last the voice that returns.']]);
+      else if(levers.some(l=>l[0]===id)){if(levers[Q.lever][0]===id){Q.lever++;showToast(`MECHANISM TURNS · ${Q.lever}/3`);playWorldSound('pickup');if(Q.lever===3){Q.m=4;win('THE LOCKED MECHANISM',50);c4say('MEMORY CHAMBERS · Listen to the crystals, then repeat their song.');}}else{Q.lever=0;showToast('THE MECHANISM RESETS');}}
+      else if(id==='seal'||id==='free')talk([['THE ARCHIVE',id==='seal'?'Then I sleep, and the stolen names return to their doors.':'Then I wake, and no memory in Eldoria will be lost again. You will keep me.']],()=>{Q.m=6;Q.choice=id;win('THE AWAKENING',150);c4say('CHAPTER IV COMPLETE · Explore and finish any side quests.');});
+      else{const n=+id.slice(4),k=items[n].key;Q.got[n]=true;items[n].o.visible=false;playWorldSound('pickup');const c=count(k);showToast(`COLLECTED · ${c}`);
+        if(k==='clue'&&c===3){Q.m=2;win('THE DISAPPEARANCES',65);c4say('Speak to old Wenna about the marks.');}
+        if(k==='shard'){talk([['MEMORY',['A girl teaches her brother to read the stars.','He swears an oath to protect her child.','She walks down these stairs alone, smiling.'][c-1]]]);if(c===3){Q.m=5;win('THE MEMORY CHAMBERS',75);c4say('THE AWAKENING · Choose: seal the Archive or awaken it.');}}}
+    }
+    const yPrompt=updateInteractPrompt,yInteract=interact;
+    updateInteractPrompt=function(){
+      const c=camera.position;
+      if(chapter4Active&&Z){if(Z==='a'){c.x=Math.max(396,Math.min(444,c.x));c.z=Math.max(-52,Math.min(-34,c.z));}else for(const [a,b,d,e] of solids)if(c.x>a&&c.x<b&&c.z>d&&c.z<e){const m=Math.min(c.x-a,b-c.x,c.z-d,e-c.z);if(m===c.x-a)c.x=a;else if(m===b-c.x)c.x=b;else if(m===c.z-d)c.z=d;else c.z=e;}}
+      yPrompt();tick();
+      if(!chapter4Active||talking||start.style.display!=='none'||['paper','backpack','pause','shopPanel'].some(i=>document.getElementById(i).style.display==='grid'))return;
+      let best=null;for(const o of targets()){const d=Math.hypot(o.pos.x-c.x,o.pos.z-c.z);const f=camera.getWorldDirection(new THREE.Vector3()),facing=d<1.2||((o.pos.x-c.x)*f.x+(o.pos.z-c.z)*f.z)/d>.55;if(d<o.r&&facing&&(!best||d<best.d))best={...o,d};}
+      if(best){currentInteractTarget=best;interactPrompt.style.display='block';interactText.textContent=best.label.toUpperCase();}else if(Z){currentInteractTarget=null;interactPrompt.style.display='none';}
+    };
+    interact=function(){const id=String(currentInteractTarget?.id);if(!chapter4Active||!id.startsWith('y_'))return yInteract();if(talking)return;focusPoint=currentInteractTarget.pos?.clone()||null;closeShot=false;openedAt=performance.now();currentInteractTarget=null;act(id.slice(2));};
+    document.getElementById('saveGame').addEventListener('click',()=>localStorage.setItem('koe_c4b_v2',JSON.stringify({Q,Z,x:camera.position.x,z:camera.position.z})));
+    document.getElementById('loadGame').addEventListener('click',()=>{const d=JSON.parse(localStorage.getItem('koe_c4b_v2')||'null');Q=d?.Q||{m:0,got:{},s:{},lever:0};go('',camera.position.x,camera.position.z);if(d&&chapter4Active&&d.Z)go(d.Z,d.x,d.z);});
+    // hide the outdoor hall shell while indoors, and light the throne hall
+    const c4Shell=[];chapter4World.traverse(o=>{const p=o.position;if(o.isMesh&&Math.abs(p.x-420)<.01&&[[3,-43],[6.1,-43],[1.5,-49],[3.5,-49],[4.7,-49]].some(([y,z])=>Math.abs(p.y-y)<.01&&Math.abs(p.z-z)<.01))c4Shell.push(o);});
+    c4HallInterior.add(new THREE.HemisphereLight(0xfff1d6,0x54404a,.85));
+    for(const z of [-37,-46,-54]){const l=new THREE.PointLight(0xffd08a,.9,22);l.position.set(420,6.4,z);c4HallInterior.add(l);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.08,8,24),new THREE.MeshBasicMaterial({color:0xffdf9a}));ring.rotation.x=Math.PI/2;ring.position.set(420,6.6,z);c4HallInterior.add(ring);}
+    for(const x of [406.35,433.65])for(const z of [-52,-43,-34]){const w=new THREE.Mesh(new THREE.BoxGeometry(.08,3.2,1.6),new THREE.MeshBasicMaterial({color:0x8fb4e8}));w.position.set(x,4.2,z);c4HallInterior.add(w);}
+    const c4ShellBase=updateInteractPrompt;
+    updateInteractPrompt=function(){for(const o of c4Shell)o.visible=!c4InsideHall;c4ShellBase();};
+    // gold marker over the next main-quest target
+    const questPin=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshBasicMaterial({color:0xffd23a,depthTest:false,fog:false}));questPin.renderOrder=999;questPin.visible=false;scene.add(questPin);
+    setInterval(()=>{const text=document.getElementById('objective').textContent,low=text.toLowerCase();let p=null;
+      if(chapter4Active&&Z==='d')p=[[402,8],[396,8],[446,-30],Q.m===3&&/Confront/.test(text)?[420,29]:[420,-50]][Q.m]||(Q.m<6?[420,-50]:null);
+      else if(chapter4Active&&Z==='a')p={3:[420,-51],4:[420,-40],5:[420,-49]}[Q.m]||[420,-34];
+      else if(chapter4Active&&c4InChamber)p=Q.m===2?[423,-40]:[420,-47];
+      else if(chapter4Active&&!c4InsideHall&&!c4InsideObs&&/Forgotten District|gate west/i.test(text))p=[380,0];
+      if(p)questPin.position.set(p[0],3,p[1]);
+      else{let best=null,score=0;for(const [label,pos] of window.koeSeen||[]){const n=label.toLowerCase().split(/\W+/).filter(w=>w.length>3&&!['talk','speak','collect','inspect','examine','recover','with','return','enter'].includes(w)&&low.includes(w)).length;if(n>score){score=n;best=pos;}}
+        if(best)questPin.position.set(best.x,best.y+1.8,best.z);p=best;}
+      questPin.visible=!!p&&!/SIDE QUEST|OPTIONAL|COMPLETE ·|FORGOTTEN NAME|WITNESS|TRAITOR|STAR IRON/.test(text);questPin.rotation.y+=.5;},300);
+    // extra conversations for district characters once their quest business is done
+    const CHAT={
+    baker:['HANA',['I bake before dawn so nobody has to walk home hungry in the dark.','What do you miss most?','My brother stealing the first loaf. I still set it aside.'],['The palace sends for bread but never asks who is missing.','I am asking.','Then you are the first from up there.'],['Your mother bought honey rolls. Always two.','Who was the second for?','She never said. She looked toward the palace when she ate.']],
+    elder:['WENNA',['You frown the way your mother did.','Was she happy here?','On market days. She sang badly and did not care.'],['Names are small things until one is gone.','Can they come back?','Only if someone still says them aloud.'],['Aldric was a frightened boy. Now he is a frightened man with a crown.','You defend him?','I explain him. Forgiving is your business.']],
+    smith:['GARRICK',['Star iron sings when you strike it. Flat, mostly.','Is that bad?','It means it has been somewhere sad.'],['I made the hinges on the palace gate.','Are they strong?','Stronger than the men who close it.'],['Eat something before you go below.','You worry about me?','I worry about wasting good iron on an empty stomach.']],
+    trader:['IVO',['Never trust a man who agrees with your first price.','And a woman?','She will not agree with your first price.'],['I sold the widow her goods back at cost.','That was kind.','Do not spread it. I have a reputation.'],['Travellers say bells are ringing where there is no tower.','Do you believe them?','I believe they paid to leave early.']],
+    guard:['SERGEANT DANE',['Twenty years on watch, and the worst enemies wore court silk.','Why stay?','Someone at the gate should care who goes through it.'],['I had a partner once. I remember his laugh, not his name.','The Archive?','I hope so. The other answer is that I forgot him.'],['If the king asks, you never saw me doubt him.','Do you?','Daily. I still turn up.'],['You walk loudly for someone who tails people.','He did not notice.','He was thinking. Do not count on that twice.']]};
+    const chatN={},c4ChatBase=interact;
+    interact=function(){
+      const id=String(currentInteractTarget?.id).slice(2),who=String(currentInteractTarget?.id).startsWith('y_')&&CHAT[id];
+      const free=id==='baker'?Q.m>1:id==='elder'?Q.m!==2&&Q.m>0:Q.s[id]===2;
+      if(!chapter4Active||talking||!who||!free)return c4ChatBase();
+      focusPoint=currentInteractTarget.pos.clone();closeShot=false;openedAt=performance.now();currentInteractTarget=null;
+      const [name,...sets]=who,set=sets[(chatN[id]=(chatN[id]??-1)+1)%sets.length];
+      playScene(set.map((t,i)=>[i%2?'YOU':name,t]),()=>{});
+    };
     animate();
     addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
   </script>
+<script>
+// highlighted clue box for the current quest
+(()=>{const R=[
+[/FORGOTTEN NAME/,'He answers to a small, loud brown bird. Think of a wren.'],
+[/LAMPS|WATCH LAMPS/,'Each turn flips three lamps. From a fresh start, turn 1, 2 and 3 once each.'],
+[/Wenna/,'Wenna stands on the east side of the Forgotten District.'],
+[/Confront Aldric|private chamber/,'Enter the throne hall, then use the gold door on the right.'],
+[/stair in the district|SANCTUARY/,'The glowing stair is at the far north end of the district.'],
+[/MEMORY CHAMBERS|song/,'Listen at the middle of the sanctuary, then touch the crystals in the same order.'],
+[/LOCKED MECHANISM|lever/,'Night hides the moon. Then the crown. The echo comes last.'],
+[/STAR IRON/,'Follow the gold dots and light beams, then return to Garrick.'],
+[/WITNESS/,'Only one statement is true. The porter and the carter cannot both be wrong.'],
+[/TRAITOR/,'Keep the hooded man in sight, several paces behind.'],
+[/AWAKENING/,'Two glowing choices wait at the back of the sanctuary. Neither is a mistake.'],
+[/OBSERVATORY SOLVED/,'The wooden gate is at the far west of the courtyard.'],
+[/observatory/i,'Look for the domed tower and use the three echo prisms inside.'],
+[/merchant|throne|King A/i,'Check the courtyard map for the marked people, then head to the royal hall.'],
+[/glowmoss/i,'Glowmoss glows: look along dark edges and corners, then go back to Nera.'],
+[/relay|resonance|blue crystal/i,'Follow the blue light. Every relay must be active before the gate answers.'],
+[/flour|horseshoe|map|satchel|parcel|forge|keepsake|herb|Silverleaf/i,'Check behind buildings and near corners. Face the item and press E, then return to its owner.'],
+[/Mira|Selene|seal|proclamation|tavern|market|Archive|royal order/i,'Look around the market for the named person or notice, using your map.'],
+[/hatch|runes|forest/i,'Use the minimap to sweep the area, then head back to the stone hatch.'],
+[/\S/,'Follow the current objective: check your minimap, look around nearby and press E on what you find.']];
+const b=document.createElement('div');b.style.cssText='position:fixed;z-index:6;display:none;max-width:300px;padding:10px 14px;background:#2b2108e8;border:2px solid #ffd35a;box-shadow:0 0 14px #ffd35a88;color:#ffe9a8;font:14px Georgia,serif;pointer-events:none';document.body.appendChild(b);
+setInterval(()=>{const o=document.getElementById('objective'),box=o&&o.parentElement,r=box&&box.getBoundingClientRect(),hit=o&&R.find(x=>x[0].test(o.textContent));
+if(!hit||!r.width||getComputedStyle(box).visibility==='hidden'||(typeof start!=='undefined'&&start.style&&start.style.display!=='none')){b.style.display='none';return;}
+b.textContent=(/SIDE QUEST|OPTIONAL|FORGOTTEN NAME|WITNESS|TRAITOR|STAR IRON/.test(o.textContent)?'SIDE QUEST':'★ MAIN QUEST')+' · 💡 '+hit[1];b.style.display='block';b.style.top=(r.bottom+10)+'px';b.style.right=Math.max(8,innerWidth-r.right)+'px';},400);})();
+</script>
 </body>
 </html>
